@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hrms-config
+  namespace: hrms
+data:
+  NODE_ENV: "production"
+  DATABASE_HOST: "hrms-postgres"
+  DATABASE_PORT: "5432"
+  DATABASE_NAME: "hrms"
+  REDIS_HOST: "hrms-redis"
+  REDIS_PORT: "6379"
+  PORT: "3000"
+  API_PREFIX: "api/v1"
+

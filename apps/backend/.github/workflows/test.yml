@@ -1,0 +1,62 @@
+name: Backend Tests
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: hrms_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'pnpm'
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 8
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma Client
+        run: cd apps/backend && pnpm prisma:generate
+
+      - name: Run migrations
+        run: cd apps/backend && pnpm prisma:migrate deploy
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/hrms_test
+
+      - name: Run tests
+        run: cd apps/backend && pnpm test:cov
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/hrms_test
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./apps/backend/coverage/lcov.info
+          flags: backend
+

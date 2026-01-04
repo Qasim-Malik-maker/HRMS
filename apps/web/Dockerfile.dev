@@ -1,0 +1,26 @@
+# Development Dockerfile with hot reload
+FROM node:18
+
+WORKDIR /app
+
+# Install pnpm
+RUN npm install -g pnpm
+
+# Copy package files
+COPY package.json pnpm-lock.yaml* ./
+COPY apps/web/package.json ./apps/web/
+COPY pnpm-workspace.yaml ./
+
+# Install all dependencies (including dev)
+RUN pnpm install
+
+# Copy source code
+COPY apps/web ./apps/web
+
+WORKDIR /app/apps/web
+
+EXPOSE 5173
+
+# Run in development mode with hot reload
+CMD ["pnpm", "dev", "--host"]
+

@@ -1,0 +1,33 @@
+{
+  "name": "hrms-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Complete HRMS System with Web, Mobile, and AI capabilities",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "db:migrate": "cd apps/backend && pnpm prisma migrate dev",
+    "db:generate": "cd apps/backend && pnpm prisma generate",
+    "db:studio": "cd apps/backend && pnpm prisma studio"
+  },
+  "devDependencies": {
+    "@turbo/gen": "^1.10.16",
+    "prettier": "^3.0.3",
+    "turbo": "^1.10.16",
+    "typescript": "^5.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.10.0"
+}
+

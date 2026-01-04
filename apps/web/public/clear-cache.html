@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Clear HRMS Cache</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .success {
+            color: green;
+            margin-top: 20px;
+        }
+        .error {
+            color: red;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Clear HRMS Cache</h1>
+        <p>This will clear all cached authentication data from your browser.</p>
+        <button onclick="clearCache()">Clear Cache & Redirect to Login</button>
+        <div id="result"></div>
+    </div>
+    <script>
+        function clearCache() {
+            try {
+                // Clear localStorage
+                localStorage.removeItem('auth-storage');
+                localStorage.removeItem('accessToken');
+                localStorage.removeItem('refreshToken');
+                
+                // Clear sessionStorage
+                sessionStorage.clear();
+                
+                document.getElementById('result').innerHTML = 
+                    '<p class="success">✅ Cache cleared! Redirecting to login...</p>';
+                
+                setTimeout(() => {
+                    window.location.href = '/login';
+                }, 1000);
+            } catch (error) {
+                document.getElementById('result').innerHTML = 
+                    '<p class="error">❌ Error: ' + error.message + '</p>';
+            }
+        }
+    </script>
+</body>
+</html>
+

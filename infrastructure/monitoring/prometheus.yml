@@ -1,0 +1,48 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'hrms-production'
+    environment: 'production'
+
+rule_files:
+  - '/etc/prometheus/rules/*.yml'
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'hrms-backend'
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names:
+            - hrms
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        regex: hrms-backend
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_ip]
+        action: replace
+        target_label: __address__
+        replacement: $1:3000
+      - source_labels: [__meta_kubernetes_pod_name]
+        action: replace
+        target_label: pod
+      - source_labels: [__meta_kubernetes_namespace]
+        action: replace
+        target_label: namespace
+
+  - job_name: 'hrms-postgres'
+    static_configs:
+      - targets: ['hrms-postgres:5432']
+        labels:
+          service: postgres
+
+  - job_name: 'hrms-redis'
+    static_configs:
+      - targets: ['hrms-redis:6379']
+        labels:
+          service: redis
+
